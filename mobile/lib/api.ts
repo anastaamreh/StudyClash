@@ -105,6 +105,26 @@ export async function fetchMe(): Promise<UserProfile> {
   return user;
 }
 
+export async function startAIMatch(
+  subject: string,
+  questionCount: 5 | 10 | 20,
+  sessionKey: string
+): Promise<{
+  match_id: number;
+  diamonds: number;
+  status: string;
+  already_started: boolean;
+}> {
+  return request("/matches/start-ai", {
+    method: "POST",
+    body: JSON.stringify({
+      subject,
+      question_count: questionCount,
+      session_key: sessionKey,
+    }),
+  });
+}
+
 export async function fetchQuestions(subject: string, limit: 5 | 10 | 20): Promise<QuestionItem[]> {
   const data = await request<{ questions: QuestionItem[] }>(
     `/questions?subject=${encodeURIComponent(subject)}&limit=${limit}`
@@ -113,12 +133,12 @@ export async function fetchQuestions(subject: string, limit: 5 | 10 | 20): Promi
 }
 
 export async function submitMatchResult(payload: {
+  match_id: number;
   subject: string;
-  mode: "human" | "ai";
+  mode: "ai";
   question_count: 5 | 10 | 20;
   player1_score: number;
   player2_score: number;
-  player2_id?: number | null;
 }) {
   return request<{
     match_id: number;
@@ -131,7 +151,6 @@ export async function submitMatchResult(payload: {
     body: JSON.stringify(payload),
   });
 }
-
 export async function fetchLeaderboard(mode: "human" | "ai"): Promise<LeaderboardEntry[]> {
   const data = await request<{ leaderboard: LeaderboardEntry[] }>(`/leaderboard/${mode}`);
   return data.leaderboard;
@@ -142,3 +161,5 @@ export async function buildMatchWsUrl(subject: string, count: 5 | 10 | 20): Prom
   if (!token) throw new Error("Not authenticated");
   return `${WS_BASE_URL}/ws/match?token=${encodeURIComponent(token)}&subject=${encodeURIComponent(subject)}&count=${count}`;
 }
+
+

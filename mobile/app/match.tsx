@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -11,8 +11,10 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   buildMatchWsUrl,
+  fetchMe,
   fetchQuestions,
   QuestionItem,
+  startAIMatch,
   submitMatchResult,
 } from "../lib/api";
 
@@ -49,6 +51,11 @@ export default function MatchScreen() {
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
   const [statusText, setStatusText] = useState("Searching for opponent...");
   const [submitting, setSubmitting] = useState(false);
+  const [matchId, setMatchId] = useState<number | null>(null);
+
+  const sessionKeyRef = useRef(
+    `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+  );
 
   const wsRef = useRef<WebSocket | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -58,19 +65,46 @@ export default function MatchScreen() {
 
     async function initAiMatch() {
       try {
+        // Load questions before charging the player.
         const list = await fetchQuestions(subject, count);
+
         if (!active) return;
-        if (!list.length) {
-          Alert.alert("No Questions", `No questions found for ${subject}.`);
+
+        if (list.length < count) {
+          Alert.alert(
+            "Not Enough Questions",
+            `Only ${list.length} questions are available for ${subject}. You need ${count}. No Diamond was deducted.`
+          );
           router.back();
           return;
         }
+
+        // Create the match and deduct one Diamond on the backend.
+        const started = await startAIMatch(
+          subject,
+          count,
+          sessionKeyRef.current
+        );
+
+        if (!active) return;
+
+        setMatchId(started.match_id);
+
+        // Refresh the cached account information.
+        await fetchMe().catch(() => undefined);
+
+        if (!active) return;
+
         setQuestions(list);
         setPhase("playing");
         setTimeLeft(QUESTION_SECONDS);
       } catch (err: any) {
         if (!active) return;
-        Alert.alert("Error", err?.message || "Failed to load questions.");
+
+        Alert.alert(
+          "Could Not Start Match",
+          err?.message || "The match could not be started. Please try again."
+        );
         router.back();
       }
     }
@@ -93,6 +127,9 @@ export default function MatchScreen() {
               setStatusText(msg.message || "Waiting for opponent...");
             } else if (msg.type === "match_start") {
               setOpponentName(msg.opponent_username || "Opponent");
+
+              // The backend deducts the Diamond when the room is created.
+              fetchMe().catch(() => undefined);
               if (Array.isArray(msg.questions) && msg.questions.length > 0) {
                 setQuestions(msg.questions);
                 setPhase("playing");
@@ -166,16 +203,27 @@ export default function MatchScreen() {
   const finishAiMatch = async (finalMyScore: number, finalOppScore: number) => {
     setPhase("finished");
     setSubmitting(true);
+
     try {
+      if (matchId === null) {
+        throw new Error("Match ID is missing. The result could not be saved.");
+      }
+
       await submitMatchResult({
+        match_id: matchId,
         subject,
         mode: "ai",
-        total_questions: questions.length,
-        player_score: finalMyScore,
-        opponent_score: finalOppScore,
-      } as any);
-    } catch {
-      // keep result screen visible even if offline
+        question_count: count,
+        player1_score: finalMyScore,
+        player2_score: finalOppScore,
+      });
+
+      await fetchMe().catch(() => undefined);
+    } catch (err: any) {
+      Alert.alert(
+        "Result Saving Error",
+        err?.message || "The match result could not be saved."
+      );
     } finally {
       setSubmitting(false);
     }

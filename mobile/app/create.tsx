@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -23,8 +24,8 @@ const SUBJECTS: SubjectCard[] = [
   { name: "Physics", icon: "⚛️", bg: "#221636", border: "#6d28d9", accent: "#c084fc" },
   { name: "Mathematics", icon: "🔢", bg: "#12233b", border: "#1d4ed8", accent: "#60a5fa" },
   { name: "Computer Science", icon: "💻", bg: "#112633", border: "#0284c7", accent: "#38bdf8" },
-  { name: "Engineering", icon: "⚙️", bg: "#26201a", border: "#b45309", accent: "#fbbf24" },
-  { name: "Earth Science", icon: "🌍", bg: "#10282e", border: "#0e7490", accent: "#22d3ee" },
+  { name: "Geography", icon: "🌍", bg: "#10282e", border: "#0e7490", accent: "#22d3ee" },
+  { name: "History", icon: "📜", bg: "#26201a", border: "#b45309", accent: "#fbbf24" },
   { name: "Astronomy", icon: "🔭", bg: "#171836", border: "#4338ca", accent: "#818cf8" },
   { name: "Psychology", icon: "🧠", bg: "#2b162a", border: "#a21caf", accent: "#f472b6" },
 ];
@@ -41,10 +42,31 @@ export default function CreateChallengeScreen() {
   const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0].name);
 
   const handleStart = () => {
-    router.push({
-      pathname: "/match" as any,
-      params: { subject: selectedSubject, mode, count: String(count) },
-    });
+    Alert.alert(
+      "Confirm Match Entry",
+      mode === "human"
+        ? "1 Diamond will be deducted only when a human opponent is found and the match successfully starts. No Diamond is deducted while waiting or if you cancel."
+        : "1 Diamond will be deducted when your AI match is successfully created. Do you want to continue?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Continue",
+          onPress: () => {
+            router.push({
+              pathname: "/match" as any,
+              params: {
+                subject: selectedSubject,
+                mode,
+                count: String(count),
+              },
+            });
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -189,4 +211,7 @@ const styles = StyleSheet.create({
   },
   startBtnText: { color: "#052e2b", fontSize: 15, fontWeight: "900" },
 });
+
+
+
 
