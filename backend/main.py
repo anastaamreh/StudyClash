@@ -1,4 +1,4 @@
-﻿from typing import Literal, Optional
+from typing import Literal, Optional
 from fastapi import FastAPI, Depends, HTTPException, Query
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
@@ -369,7 +369,7 @@ def send_reset_email(to_email: str, code: str):
 def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email).first()
     if not user:
-        return {"message": "If this email exists, a 6-digit reset code has been generated."}
+        raise HTTPException(status_code=404, detail="No account found with this email.")
 
     db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id,
