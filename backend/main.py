@@ -330,16 +330,16 @@ import json
 import urllib.request
 
 def send_reset_email(to_email: str, code: str):
-    api_key = os.getenv("RESEND_API_KEY")
+    api_key = os.getenv("BREVO_API_KEY")
     if not api_key:
-        print(f"[RESEND_MISSING_KEY] code={code} for {to_email}")
+        print(f"[BREVO_MISSING_KEY] code={code} for {to_email}")
         return
 
     payload = {
-        "from": "StudyClash <onboarding@resend.dev>",
-        "to": [to_email],
+        "sender": {"name": "StudyClash", "email": "studyclash9@gmail.com"},
+        "to": [{"email": to_email}],
         "subject": "StudyClash - Password Reset Code",
-        "html": (
+        "htmlContent": (
             f"<div style='font-family:sans-serif;'>"
             f"<h2>StudyClash Password Reset</h2>"
             f"<p>Your 6-digit reset code is:</p>"
@@ -349,19 +349,20 @@ def send_reset_email(to_email: str, code: str):
         ),
     }
     req = urllib.request.Request(
-        "https://api.resend.com/emails",
+        "https://api.brevo.com/v3/smtp/email",
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Authorization": f"Bearer {api_key}",
+            "api-key": api_key,
             "Content-Type": "application/json",
+            "Accept": "application/json",
         },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
-            print(f"[RESEND_OK] status={resp.status} to={to_email}")
+            print(f"[BREVO_OK] status={resp.status} to={to_email}")
     except Exception as e:
-        print(f"[RESEND_ERROR] {e}")
+        print(f"[BREVO_ERROR] {e}")
 
 
 @app.post("/auth/forgot-password")
