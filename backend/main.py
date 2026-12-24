@@ -326,6 +326,44 @@ class ResetPasswordRequest(BaseModel):
     code: str = Field(min_length=6, max_length=6)
     new_password: str = Field(min_length=6, max_length=128)
 
+import json
+import urllib.request
+
+def send_reset_email(to_email: str, code: str):
+    api_key = os.getenv("RESEND_API_KEY")
+    if not api_key:
+        print(f"[RESEND_MISSING_KEY] code={code} for {to_email}")
+        return
+
+    payload = {
+        "from": "StudyClash <onboarding@resend.dev>",
+        "to": [to_email],
+        "subject": "StudyClash - Password Reset Code",
+        "html": (
+            f"<div style='font-family:sans-serif;'>"
+            f"<h2>StudyClash Password Reset</h2>"
+            f"<p>Your 6-digit reset code is:</p>"
+            f"<h1 style='letter-spacing:4px;'>{code}</h1>"
+            f"<p>This code expires in 15 minutes.</p>"
+            f"</div>"
+        ),
+    }
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            print(f"[RESEND_OK] status={resp.status} to={to_email}")
+    except Exception as e:
+        print(f"[RESEND_ERROR] {e}")
+
+
 @app.post("/auth/forgot-password")
 def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email).first()
@@ -348,9 +386,8 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
     db.add(reset_entry)
     db.commit()
 
-    print(f"[DEV_RESET_CODE] email={user.email} code={code} expires_at={expires_at.isoformat()}")
+    send_reset_email(user.email, code)
     return {"message": "If this email exists, a 6-digit reset code has been generated."}
-
 @app.post("/auth/reset-password")
 def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email).first()

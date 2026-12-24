@@ -1,0 +1,10 @@
+# Query: :8000
+# ContextLines: 1
+
+2 results - 1 file
+
+mobile\lib\api.ts:
+  2  
+  export const API_BASE_URL = "https://studyclash.onrender.com";
+  export const WS_BASE_URL = "wss://studyclash.onrender.com";00";
+  5  
