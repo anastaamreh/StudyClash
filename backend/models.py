@@ -1,4 +1,4 @@
-﻿from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey, JSON, func
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey, JSON, func
 from database import Base
 
 class User(Base):
@@ -8,7 +8,7 @@ class User(Base):
     username = Column(String(50), unique=True, nullable=False, index=True)
     email = Column(String(120), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
-    coins = Column(Integer, default=10, nullable=False)
+    diamonds = Column(Integer, default=10, nullable=False)
     is_premium = Column(Boolean, default=False, nullable=False)
     subscription_plan = Column(String(20), default="free", nullable=False)
     subscription_expires_at = Column(DateTime(timezone=True), nullable=True)
@@ -43,8 +43,8 @@ class Match(Base):
     status = Column(String(20), default="completed", nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-class CoinTransaction(Base):
-    __tablename__ = "coin_transactions"
+class DiamondTransaction(Base):
+    __tablename__ = "diamond_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)

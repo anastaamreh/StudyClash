@@ -1,11 +1,11 @@
-﻿import asyncio
+import asyncio
 import json
 import time
 from typing import Dict, List, Optional
 from fastapi import WebSocket
 from sqlalchemy import func
 from database import SessionLocal
-from models import Question, Match, User, CoinTransaction
+from models import Question, Match, User, DiamondTransaction
 
 QUESTION_TIME_LIMIT = 15.0
 WARNING_TIME = 7.5
@@ -238,10 +238,10 @@ class MatchmakingManager:
             u1 = db.query(User).filter(User.id == room.p1.user_id).first()
             u2 = db.query(User).filter(User.id == room.p2.user_id).first()
             if u1 and u2:
-                if u1.coins >= 1:
-                    u1.coins -= 1
-                if u2.coins >= 1:
-                    u2.coins -= 1
+                if u1.diamonds >= 1:
+                    u1.diamonds -= 1
+                if u2.diamonds >= 1:
+                    u2.diamonds -= 1
 
                 if winner_id == u1.id:
                     u1.human_rating += 25
@@ -264,8 +264,8 @@ class MatchmakingManager:
                 db.add(match)
                 db.flush()
 
-                db.add(CoinTransaction(user_id=u1.id, amount=-1, reason="match_entry", reference_id=str(match.id)))
-                db.add(CoinTransaction(user_id=u2.id, amount=-1, reason="match_entry", reference_id=str(match.id)))
+                db.add(DiamondTransaction(user_id=u1.id, amount=-1, reason="match_entry", reference_id=str(match.id)))
+                db.add(DiamondTransaction(user_id=u2.id, amount=-1, reason="match_entry", reference_id=str(match.id)))
                 db.commit()
         finally:
             db.close()

@@ -1,7 +1,7 @@
-﻿import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const API_BASE_URL = "http://192.168.178.24:8000";
-export const WS_BASE_URL = "ws://192.168.178.24:8000";
+export const API_BASE_URL = "https://studyclash.onrender.com";
+export const WS_BASE_URL = "wss://studyclash.onrender.com";
 
 const TOKEN_KEY = "studyclash_token";
 const USER_KEY = "studyclash_user";
@@ -10,7 +10,7 @@ export interface UserProfile {
   id: number;
   username: string;
   email: string;
-  coins: number;
+  diamonds: number;
   human_rating: number;
   ai_rating: number;
 }
@@ -122,7 +122,7 @@ export async function submitMatchResult(payload: {
 }) {
   return request<{
     match_id: number;
-    coins: number;
+    diamonds: number;
     human_rating: number;
     ai_rating: number;
     rating_delta: number;

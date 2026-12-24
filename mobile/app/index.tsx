@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -73,15 +73,15 @@ export default function HomeScreen() {
             onPress={() => setMenuOpen(true)}
             activeOpacity={0.8}
           >
-            <Text style={styles.gearIcon}>⚙️</Text>
+            <Text style={styles.gearIcon}>??</Text>
           </TouchableOpacity>
         </View>
 
         {/* Top Stats Bar */}
         <View style={styles.statsBar}>
           <View style={styles.statPill}>
-            <Text style={styles.statIcon}>💎</Text>
-            <Text style={styles.statValue}>{user?.coins ?? 0}</Text>
+            <Text style={styles.statIcon}>??</Text>
+            <Text style={styles.statValue}>{user?.diamonds ?? 0}</Text>
           </View>
           <View style={styles.statPill}>
             <Text style={styles.statLabel}>Human</Text>
@@ -102,7 +102,7 @@ export default function HomeScreen() {
 
         {/* Center Challenge Card */}
         <View style={styles.heroCard}>
-          <Text style={styles.cardEmoji}>⚡</Text>
+          <Text style={styles.cardEmoji}>?</Text>
           <Text style={styles.cardTitle}>Start a challenge</Text>
           <Text style={styles.cardDesc}>
             Pick one of 10 scientific subjects, find an opponent, and test your knowledge.
@@ -112,7 +112,7 @@ export default function HomeScreen() {
             onPress={() => router.push("/create" as any)}
             activeOpacity={0.85}
           >
-            <Text style={styles.ctaText}>Create a challenge →</Text>
+            <Text style={styles.ctaText}>Create a challenge ?</Text>
           </TouchableOpacity>
         </View>
 
@@ -124,7 +124,7 @@ export default function HomeScreen() {
             onPress={() => router.push("/leaderboard" as any)}
             activeOpacity={0.8}
           >
-            <Text style={styles.quickEmoji}>🏆</Text>
+            <Text style={styles.quickEmoji}>??</Text>
             <Text style={styles.quickCardTitle}>Leaderboards</Text>
             <Text style={styles.quickCardSub}>Human & AI ranks</Text>
           </TouchableOpacity>
@@ -134,7 +134,7 @@ export default function HomeScreen() {
             onPress={() => router.push({ pathname: "/create" as any, params: { presetMode: "ai" } })}
             activeOpacity={0.8}
           >
-            <Text style={styles.quickEmoji}>🤖</Text>
+            <Text style={styles.quickEmoji}>??</Text>
             <Text style={styles.quickCardTitle}>vs AI Mode</Text>
             <Text style={styles.quickCardSub}>Practice anytime</Text>
           </TouchableOpacity>
@@ -153,7 +153,7 @@ export default function HomeScreen() {
             <View style={styles.drawerHeader}>
               <Text style={styles.drawerTitle}>Account</Text>
               <TouchableOpacity onPress={() => setMenuOpen(false)}>
-                <Text style={styles.drawerClose}>✕</Text>
+                <Text style={styles.drawerClose}>?</Text>
               </TouchableOpacity>
             </View>
 
@@ -169,7 +169,7 @@ export default function HomeScreen() {
                 router.push("/leaderboard" as any);
               }}
             >
-              <Text style={styles.drawerItemText}>🏆  Leaderboards</Text>
+              <Text style={styles.drawerItemText}>??  Leaderboards</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -179,7 +179,7 @@ export default function HomeScreen() {
                 router.push("/store" as any);
               }}
             >
-              <Text style={styles.drawerItemText}>💎  Diamond Store & Plans</Text>
+              <Text style={styles.drawerItemText}>??  Diamond Store & Plans</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -189,7 +189,7 @@ export default function HomeScreen() {
                 router.push("/settings" as any);
               }}
             >
-              <Text style={styles.drawerItemText}>⚙️  Account & Privacy Settings</Text>
+              <Text style={styles.drawerItemText}>??  Account & Privacy Settings</Text>
             </TouchableOpacity>
 
             <View style={styles.drawerSpacer} />

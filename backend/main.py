@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from database import get_db, Base, engine
-from models import User, Question, Match, CoinTransaction
+from models import User, Question, Match, DiamondTransaction
 from auth import hash_password, verify_password, create_access_token, get_current_user
 
 Base.metadata.create_all(bind=engine)
@@ -65,7 +65,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         username=payload.username,
         email=payload.email,
         password_hash=hash_password(payload.password),
-        coins=10,
+        diamonds=10,
         human_rating=1000,
         ai_rating=1000,
     )
@@ -80,7 +80,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             "id": user.id,
             "username": user.username,
             "email": user.email,
-            "coins": user.coins,
+            "diamonds": user.diamonds,
             "human_rating": user.human_rating,
             "ai_rating": user.ai_rating,
         },
@@ -99,7 +99,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             "id": user.id,
             "username": user.username,
             "email": user.email,
-            "coins": user.coins,
+            "diamonds": user.diamonds,
             "human_rating": user.human_rating,
             "ai_rating": user.ai_rating,
         },
@@ -111,7 +111,7 @@ def get_me(current_user: User = Depends(get_current_user)):
         "id": current_user.id,
         "username": current_user.username,
         "email": current_user.email,
-        "coins": current_user.coins,
+        "diamonds": current_user.diamonds,
         "human_rating": current_user.human_rating,
         "ai_rating": current_user.ai_rating,
     }
@@ -155,10 +155,10 @@ def submit_match(
 ):
     if payload.subject not in FIXED_SUBJECTS:
         raise HTTPException(status_code=400, detail="Invalid subject")
-    if current_user.coins < 1:
-        raise HTTPException(status_code=402, detail="Insufficient coins")
+    if current_user.diamonds < 1:
+        raise HTTPException(status_code=402, detail="Insufficient diamonds")
 
-    current_user.coins -= 1
+    current_user.diamonds -= 1
 
     winner_id = None
     delta = 0
@@ -188,7 +188,7 @@ def submit_match(
     db.add(match)
     db.flush()
 
-    tx = CoinTransaction(
+    tx = DiamondTransaction(
         user_id=current_user.id,
         amount=-1,
         reason="match_entry",
@@ -200,26 +200,26 @@ def submit_match(
 
     return {
         "match_id": match.id,
-        "coins": current_user.coins,
+        "diamonds": current_user.diamonds,
         "human_rating": current_user.human_rating,
         "ai_rating": current_user.ai_rating,
         "rating_delta": delta,
     }
 
-@app.get("/coins/history")
-def get_coin_history(
+@app.get("/diamonds/history")
+def get_diamond_history(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     txs = (
-        db.query(CoinTransaction)
-        .filter(CoinTransaction.user_id == current_user.id)
-        .order_by(CoinTransaction.created_at.desc())
+        db.query(DiamondTransaction)
+        .filter(DiamondTransaction.user_id == current_user.id)
+        .order_by(DiamondTransaction.created_at.desc())
         .limit(50)
         .all()
     )
     return {
-        "coins": current_user.coins,
+        "diamonds": current_user.diamonds,
         "transactions": [
             {
                 "id": t.id,
@@ -292,7 +292,7 @@ async def websocket_match(
     db = SessionLocal()
     try:
         user = db.query(User).filter(User.id == user_id).first()
-        if not user or user.coins < 1:
+        if not user or user.diamonds < 1:
             await websocket.close(code=1008)
             return
         username = user.username
@@ -478,8 +478,8 @@ async def revenuecat_webhook(
     # 2. Prevent duplicate crediting (Idempotency)
     if transaction_id:
         existing_tx = (
-            db.query(models.CoinTransaction)
-            .filter(models.CoinTransaction.reference_id == str(transaction_id))
+            db.query(models.DiamondTransaction)
+            .filter(models.DiamondTransaction.reference_id == str(transaction_id))
             .first()
         )
         if existing_tx and event_type in ("INITIAL_PURCHASE", "RENEWAL", "NON_RENEWING_PURCHASE"):
@@ -488,9 +488,9 @@ async def revenuecat_webhook(
     # 3. Handle diamond packs (one-time purchases)
     if event_type == "NON_RENEWING_PURCHASE" and product_id in DIAMOND_PACK_MAP:
         amount = DIAMOND_PACK_MAP[product_id]
-        user.coins += amount
+        user.diamonds += amount
         db.add(
-            models.CoinTransaction(
+            models.DiamondTransaction(
                 user_id=user.id,
                 amount=amount,
                 reason=f"iap_{product_id}",
@@ -498,7 +498,7 @@ async def revenuecat_webhook(
             )
         )
         db.commit()
-        return {"status": "ok", "credited_diamonds": amount, "new_balance": user.coins}
+        return {"status": "ok", "credited_diamonds": amount, "new_balance": user.diamonds}
 
     # 4. Handle subscriptions
     if event_type in ("INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION"):
@@ -513,9 +513,9 @@ async def revenuecat_webhook(
         if exp_ms:
             user.subscription_expires_at = datetime.fromtimestamp(exp_ms / 1000, tz=timezone.utc)
 
-        user.coins += monthly_bonus
+        user.diamonds += monthly_bonus
         db.add(
-            models.CoinTransaction(
+            models.DiamondTransaction(
                 user_id=user.id,
                 amount=monthly_bonus,
                 reason=f"sub_{user.subscription_plan}",
@@ -523,7 +523,7 @@ async def revenuecat_webhook(
             )
         )
         db.commit()
-        return {"status": "ok", "plan": user.subscription_plan, "new_balance": user.coins}
+        return {"status": "ok", "plan": user.subscription_plan, "new_balance": user.diamonds}
 
     if event_type in ("EXPIRATION", "REFUND"):
         user.is_premium = False
