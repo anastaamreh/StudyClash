@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
+  Modal,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -41,32 +41,22 @@ export default function CreateChallengeScreen() {
   const [count, setCount] = useState<5 | 10 | 20>(5);
   const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0].name);
 
+  const [confirmVisible, setConfirmVisible] = useState(false);
+
   const handleStart = () => {
-    Alert.alert(
-      "Confirm Match Entry",
-      mode === "human"
-        ? "1 Diamond will be deducted only when a human opponent is found and the match successfully starts. No Diamond is deducted while waiting or if you cancel."
-        : "1 Diamond will be deducted when your AI match is successfully created. Do you want to continue?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Continue",
-          onPress: () => {
-            router.push({
-              pathname: "/match" as any,
-              params: {
-                subject: selectedSubject,
-                mode,
-                count: String(count),
-              },
-            });
-          },
-        },
-      ]
-    );
+    setConfirmVisible(true);
+  };
+
+  const confirmAndStart = () => {
+    setConfirmVisible(false);
+    router.push({
+      pathname: "/match" as any,
+      params: {
+        subject: selectedSubject,
+        mode,
+        count: String(count),
+      },
+    });
   };
 
   return (
@@ -150,6 +140,42 @@ export default function CreateChallengeScreen() {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+      <Modal
+        visible={confirmVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConfirmVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Confirm Match Entry</Text>
+            <View style={styles.modalBadgeWrap}>
+              <Text style={styles.modalBadge}>1💎 will be deducted</Text>
+            </View>
+            <Text style={styles.modalDesc}>
+              {mode === "human"
+                ? "1 Diamond will be deducted only when a human opponent is found and the match starts. No Diamond is deducted while waiting or if you cancel."
+                : `1 Diamond will be deducted when your AI match in ${selectedSubject} (${count} Qs) is created. Do you want to continue?`}
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.cancelBtn]}
+                onPress={() => setConfirmVisible(false)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.confirmBtn]}
+                onPress={confirmAndStart}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.confirmBtnText}>Continue</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -210,8 +236,76 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   startBtnText: { color: "#052e2b", fontSize: 15, fontWeight: "900" },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(2, 6, 23, 0.78)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalCard: {
+    width: "100%",
+    backgroundColor: "#0f172a",
+    borderRadius: 20,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    alignItems: "center",
+  },
+  modalTitle: {
+    color: "#f8fafc",
+    fontSize: 18,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+  modalBadgeWrap: {
+    backgroundColor: "rgba(45, 212, 191, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(45, 212, 191, 0.35)",
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    marginBottom: 14,
+  },
+  modalBadge: {
+    color: "#2dd4bf",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  modalDesc: {
+    color: "#cbd5e1",
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 22,
+  },
+  modalButtons: {
+    flexDirection: "row",
+    gap: 12,
+    width: "100%",
+  },
+  modalBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  cancelBtn: {
+    backgroundColor: "#1e293b",
+    borderWidth: 1,
+    borderColor: "#334155",
+  },
+  cancelBtnText: {
+    color: "#e2e8f0",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  confirmBtn: {
+    backgroundColor: "#2dd4bf",
+  },
+  confirmBtnText: {
+    color: "#052e2b",
+    fontWeight: "900",
+    fontSize: 15,
+  },
 });
-
-
-
-
