@@ -14,9 +14,8 @@ import Constants from "expo-constants";
 import Purchases, { PurchasesPackage } from "react-native-purchases";
 import { fetchMe, UserProfile } from "../lib/api";
 
-// ⚠️ استبدلها بمفاتيح RevenueCat الحقيقية لاحقاً في المرحلة 3
-const REVENUECAT_IOS_KEY = "appl_YOUR_IOS_PUBLIC_KEY";
-const REVENUECAT_ANDROID_KEY = "goog_YOUR_ANDROID_PUBLIC_KEY";
+const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_RC_IOS_KEY ?? "";
+const REVENUECAT_ANDROID_KEY = process.env.EXPO_PUBLIC_RC_ANDROID_KEY ?? "";
 
 const IS_EXPO_GO = Constants.appOwnership === "expo";
 
@@ -81,7 +80,6 @@ const SUBSCRIPTIONS: SubscriptionPlan[] = [
   },
 ];
 
-// متطابقة مع DIAMOND_PACK_MAP في main.py
 const PACKAGES: DiamondPackage[] = [
   { id: "d30", rcProductId: "diamonds_30", diamonds: 30, price: "$1.29", unitHint: "4.3¢ / diamond" },
   { id: "d80", rcProductId: "diamonds_80", diamonds: 80, price: "$2.99", unitHint: "3.7¢ / diamond" },
@@ -127,7 +125,7 @@ export default function StoreScreen() {
         if (!IS_EXPO_GO) {
           try {
             const apiKey = Platform.OS === "ios" ? REVENUECAT_IOS_KEY : REVENUECAT_ANDROID_KEY;
-            if (!apiKey.includes("YOUR_")) {
+            if (apiKey) {
               Purchases.configure({ apiKey, appUserID: String(me.id) });
               const offerings = await Purchases.getOfferings();
               if (offerings.current && active) {
@@ -183,8 +181,7 @@ export default function StoreScreen() {
     setProcessing(true);
     try {
       await Purchases.purchasePackage(rcPkg);
-      // Wait briefly for the backend webhook to credit the user in Supabase
-      await new Promise((r) => setTimeout(r, 1500));
+            await new Promise((r) => setTimeout(r, 1500));
       await refreshProfile();
       Alert.alert("Success", `${label} completed! Your balance is synced with the server.`);
     } catch (e: any) {
@@ -538,4 +535,5 @@ const styles = StyleSheet.create({
   buyText: { color: "#ffffff", fontWeight: "800", fontSize: 15 },
   buyTextHighlight: { color: "#052e2b" },
 });
+
 

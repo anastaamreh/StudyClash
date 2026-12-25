@@ -1,4 +1,9 @@
-import { Audio } from "expo-av";
+let Audio: any = null;
+try {
+  Audio = require("expo-av").Audio;
+} catch {
+  Audio = null;
+}
 import { Platform } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import {

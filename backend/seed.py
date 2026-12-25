@@ -10,7 +10,7 @@ SUBJECTS = [
     "Medicine",
     "History",
     "Geography",
-    "Economics",
+    "Psychology",
     "Astronomy",
 ]
 
@@ -128,14 +128,14 @@ SAMPLE_QUESTIONS = [
         "difficulty": "easy",
     },
     {
-        "subject": "Economics",
+        "subject": "Psychology",
         "question_text": "What term describes a sustained increase in the general price level?",
         "options": ["Deflation", "Inflation", "Recession", "Subsidy"],
         "correct_index": 1,
         "difficulty": "easy",
     },
     {
-        "subject": "Economics",
+        "subject": "Psychology",
         "question_text": "In microeconomics, where does market equilibrium occur?",
         "options": ["Supply equals Demand", "Tax equals Cost", "Profit equals Zero", "Price equals Zero"],
         "correct_index": 0,
@@ -174,3 +174,4 @@ def run_seed():
 
 if __name__ == "__main__":
     run_seed()
+
