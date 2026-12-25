@@ -25,9 +25,9 @@ const DIFFICULTIES: Array<{
   activeBg: string;
   activeBorder: string;
 }> = [
-  { key: "easy", label: "Easy", activeBg: "#15803d", activeBorder: "#4ade80" },
+  { key: "easy", label: "Easy", activeBg: "#1d4ed8", activeBorder: "#60a5fa" },
   { key: "medium", label: "Medium", activeBg: "#1d4ed8", activeBorder: "#60a5fa" },
-  { key: "hard", label: "Hard", activeBg: "#b91c1c", activeBorder: "#f87171" },
+  { key: "hard", label: "Hard", activeBg: "#1d4ed8", activeBorder: "#60a5fa" },
 ];
 
 const SUBJECTS: SubjectCard[] = [

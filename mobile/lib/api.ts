@@ -127,7 +127,7 @@ export async function startAIMatch(
   });
 }
 
-export async function fetchQuestions(subject: string, limit: 5 | 10 | 20): Promise<QuestionItem[]> {
+export async function fetchQuestions(subject: string, limit: 5 | 10 | 20, difficulty: string = "medium"): Promise<QuestionItem[]> {
   const data = await request<{ questions: QuestionItem[] }>(
     `/questions?subject=${encodeURIComponent(subject)}&limit=${limit}&difficulty=${encodeURIComponent(difficulty)}`
   );
@@ -158,7 +158,7 @@ export async function fetchLeaderboard(mode: "human" | "ai"): Promise<Leaderboar
   return data.leaderboard;
 }
 
-export async function buildMatchWsUrl(subject: string, count: 5 | 10 | 20): Promise<string> {
+export async function buildMatchWsUrl(subject: string, count: 5 | 10 | 20, difficulty: string = "medium"): Promise<string> {
   const token = await getToken();
   if (!token) throw new Error("Not authenticated");
   return `${WS_BASE_URL}/ws/match?token=${encodeURIComponent(token)}&subject=${encodeURIComponent(subject)}&count=${count}&difficulty=${encodeURIComponent(difficulty)}`;
