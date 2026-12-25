@@ -78,13 +78,11 @@ export default function LoginScreen() {
         <Image
           source={require("../assets/images/icon.png")}
           style={{
-            width: 170,
-            height: 170,
-            borderRadius: 24,
+            width: 140,
+            height: 140,
             alignSelf: "center",
-            marginBottom: 16,
-            borderWidth: 0,
-            borderColor: "#D4AF37",
+            marginTop: 20,
+            marginBottom: 12,
           }}
           resizeMode="contain"
         />
@@ -187,7 +185,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#0f172a" },
   container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  brand: { fontSize: 32, fontWeight: "800", color: "#38bdf8", textAlign: "center", marginBottom: 8 },
+  brand: { fontSize: 32, fontWeight: "800", color: "#D4AF37", textAlign: "center", marginBottom: 8 },
   title: { fontSize: 20, fontWeight: "600", color: "#f8fafc", textAlign: "center", marginBottom: 24 },
   input: {
     backgroundColor: "#1e293b",
@@ -201,7 +199,7 @@ const styles = StyleSheet.create({
     borderColor: "#334155",
   },
   button: {
-    backgroundColor: "#0284c7",
+    backgroundColor: "#6D28D9",
     borderRadius: 12,
     paddingVertical: 15,
     alignItems: "center",
@@ -210,7 +208,8 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.6 },
   buttonText: { color: "#ffffff", fontSize: 16, fontWeight: "700" },
   linkBtn: { marginTop: 14, alignItems: "center" },
-  linkText: { color: "#38bdf8", fontSize: 14, fontWeight: "500" },
+  linkText: { color: "#D4AF37", fontSize: 14, fontWeight: "500" },
 });
+
 
 
