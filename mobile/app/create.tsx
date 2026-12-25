@@ -17,6 +17,19 @@ interface SubjectCard {
   accent: string;
 }
 
+type DifficultyLevel = "easy" | "medium" | "hard";
+
+const DIFFICULTIES: Array<{
+  key: DifficultyLevel;
+  label: string;
+  activeBg: string;
+  activeBorder: string;
+}> = [
+  { key: "easy", label: "Easy", activeBg: "#15803d", activeBorder: "#4ade80" },
+  { key: "medium", label: "Medium", activeBg: "#1d4ed8", activeBorder: "#60a5fa" },
+  { key: "hard", label: "Hard", activeBg: "#b91c1c", activeBorder: "#f87171" },
+];
+
 const SUBJECTS: SubjectCard[] = [
   { name: "Medicine", icon: "❤️", bg: "#2c1420", border: "#7f1d1d", accent: "#fb7185" },
   { name: "Biology", icon: "🧬", bg: "#112925", border: "#0f766e", accent: "#2dd4bf" },
@@ -39,9 +52,13 @@ export default function CreateChallengeScreen() {
     params.presetMode === "ai" ? "ai" : "human"
   );
   const [count, setCount] = useState<5 | 10 | 20>(5);
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>("medium");
   const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0].name);
 
   const [confirmVisible, setConfirmVisible] = useState(false);
+
+  const difficultyLabel =
+    DIFFICULTIES.find((d) => d.key === difficulty)?.label ?? "Medium";
 
   const handleStart = () => {
     setConfirmVisible(true);
@@ -55,6 +72,7 @@ export default function CreateChallengeScreen() {
         subject: selectedSubject,
         mode,
         count: String(count),
+        difficulty,
       },
     });
   };
@@ -105,6 +123,31 @@ export default function CreateChallengeScreen() {
           ))}
         </View>
 
+        <Text style={styles.sectionTitle}>Difficulty</Text>
+        <View style={styles.row}>
+          {DIFFICULTIES.map((d) => {
+            const isActive = difficulty === d.key;
+            return (
+              <TouchableOpacity
+                key={d.key}
+                style={[
+                  styles.choiceBtn,
+                  isActive && {
+                    backgroundColor: d.activeBg,
+                    borderColor: d.activeBorder,
+                  },
+                ]}
+                onPress={() => setDifficulty(d.key)}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.choiceText, isActive && styles.choiceTextActive]}>
+                  {d.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         <Text style={styles.sectionTitle}>Select Subject (10 Topics)</Text>
         <View style={styles.grid}>
           {SUBJECTS.map((item) => {
@@ -135,8 +178,8 @@ export default function CreateChallengeScreen() {
         <TouchableOpacity style={styles.startBtn} onPress={handleStart} activeOpacity={0.85}>
           <Text style={styles.startBtnText}>
             {mode === "human"
-              ? `Find Opponent • ${selectedSubject} (1 Diamond)`
-              : `Start vs AI • ${selectedSubject} (1 Diamond)`}
+              ? `Find Opponent • ${selectedSubject} • ${difficultyLabel} (1 Diamond)`
+              : `Start vs AI • ${selectedSubject} • ${difficultyLabel} (1 Diamond)`}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -154,8 +197,8 @@ export default function CreateChallengeScreen() {
             </View>
             <Text style={styles.modalDesc}>
               {mode === "human"
-                ? "1 Diamond will be deducted only when a human opponent is found and the match starts. No Diamond is deducted while waiting or if you cancel."
-                : `1 Diamond will be deducted when your AI match in ${selectedSubject} (${count} Qs) is created. Do you want to continue?`}
+                ? `1 Diamond will be deducted only when a human opponent is found in ${selectedSubject} (${difficultyLabel}) and the match starts. No Diamond is deducted while waiting or if you cancel.`
+                : `1 Diamond will be deducted when your AI match in ${selectedSubject} (${difficultyLabel}, ${count} Qs) is created. Do you want to continue?`}
             </Text>
             <View style={styles.modalButtons}>
               <TouchableOpacity
@@ -235,7 +278,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: "center",
   },
-  startBtnText: { color: "#052e2b", fontSize: 15, fontWeight: "900" },
+  startBtnText: { color: "#052e2b", fontSize: 14, fontWeight: "900", textAlign: "center" },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(2, 6, 23, 0.78)",

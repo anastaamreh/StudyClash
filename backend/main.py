@@ -36,6 +36,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+FIXED_DIFFICULTIES = ("easy", "medium", "hard")
+
 FIXED_SUBJECTS = [
     "Medicine",
     "Biology",
@@ -63,6 +65,7 @@ class LoginRequest(BaseModel):
 
 class StartAIMatchRequest(BaseModel):
     subject: str
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
     question_count: Literal[5, 10, 20]
     session_key: str = Field(min_length=16, max_length=64)
 
@@ -203,6 +206,7 @@ def get_me(current_user: User = Depends(get_current_user)):
 @app.get("/questions")
 def get_questions(
     subject: str = Query(...),
+    difficulty: str = Query("medium"),
     limit: int = Query(5, ge=1, le=20),
     db: Session = Depends(get_db),
 ):
@@ -213,6 +217,7 @@ def get_questions(
         db.query(Question)
         .filter(
             Question.subject == subject,
+            Question.difficulty == difficulty,
             Question.is_active == True
         )
         .order_by(func.random())
@@ -288,6 +293,7 @@ def start_ai_match(
         db.query(Question)
         .filter(
             Question.subject == payload.subject,
+            Question.difficulty == payload.difficulty,
             Question.is_active == True
         )
         .count()
@@ -494,8 +500,9 @@ async def websocket_match(
     token: str = Query(...),
     subject: str = Query(...),
     count: int = Query(5),
+    difficulty: str = Query("medium"),
 ):
-    if subject not in FIXED_SUBJECTS or count not in (5, 10, 20):
+    if subject not in FIXED_SUBJECTS or count not in (5, 10, 20) or difficulty not in FIXED_DIFFICULTIES:
         await websocket.close(code=1008)
         return
 
@@ -529,7 +536,8 @@ async def websocket_match(
         await manager.join_queue(
             subject=subject,
             count=count,
-            player=player
+            player=player,
+            difficulty=difficulty
         )
 
         while True:

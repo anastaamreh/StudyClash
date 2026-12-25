@@ -29,6 +29,7 @@ export default function MatchScreen() {
     subject?: string;
     count?: string;
     mode?: string;
+    difficulty?: string;
   }>();
 
   const subject = params.subject || "Chemistry";
@@ -36,6 +37,10 @@ export default function MatchScreen() {
   const count: 5 | 10 | 20 =
     parsedCount === 5 || parsedCount === 20 ? parsedCount : 10;
   const mode: MatchMode = params.mode === "human" ? "human" : "ai";
+  const difficulty =
+    params.difficulty === "easy" || params.difficulty === "hard"
+      ? params.difficulty
+      : "medium";
 
   const [phase, setPhase] = useState<MatchPhase>(
     mode === "human" ? "waiting" : "loading"
@@ -66,14 +71,14 @@ export default function MatchScreen() {
     async function initAiMatch() {
       try {
         // Load questions before charging the player.
-        const list = await fetchQuestions(subject, count);
+        const list = await fetchQuestions(subject, count, difficulty);
 
         if (!active) return;
 
         if (list.length < count) {
           Alert.alert(
             "Not Enough Questions",
-            `Only ${list.length} questions are available for ${subject}. You need ${count}. No Diamond was deducted.`
+            `Only ${list.length} ${difficulty} questions are available for ${subject}. You need ${count}. No Diamond was deducted.`
           );
           router.back();
           return;
@@ -83,7 +88,8 @@ export default function MatchScreen() {
         const started = await startAIMatch(
           subject,
           count,
-          sessionKeyRef.current
+          sessionKeyRef.current,
+          difficulty
         );
 
         if (!active) return;
@@ -111,7 +117,7 @@ export default function MatchScreen() {
 
     async function initHumanMatch() {
       try {
-        const url = await buildMatchWsUrl(subject, count);
+        const url = await buildMatchWsUrl(subject, count, difficulty);
         if (!active) return;
         const ws = new WebSocket(url);
         wsRef.current = ws;
@@ -179,7 +185,7 @@ export default function MatchScreen() {
         wsRef.current = null;
       }
     };
-  }, [subject, count, mode]);
+  }, [subject, count, mode, difficulty]);
 
   useEffect(() => {
     if (phase !== "playing" || selectedIndex !== null) return;
@@ -287,7 +293,7 @@ export default function MatchScreen() {
           {phase === "loading" ? "Preparing Match..." : "Finding Opponent"}
         </Text>
         <Text style={styles.waitSub}>
-          {subject} • {count} Questions • {mode === "ai" ? "vs AI" : "1v1 Live"}
+          {subject} • {difficulty.toUpperCase()} • {count} Questions • {mode === "ai" ? "vs AI" : "1v1 Live"}
         </Text>
         <Text style={styles.waitHint}>{statusText}</Text>
 

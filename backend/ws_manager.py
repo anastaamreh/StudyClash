@@ -82,16 +82,17 @@ class MatchmakingManager:
         self.user_room: Dict[int, str] = {}
         self.queue_lock = asyncio.Lock()
 
-    def _queue_key(self, subject: str) -> str:
-        return subject
+    def _queue_key(self, subject: str, difficulty: str = 'medium') -> str:
+        return f'{subject}:{difficulty}'
 
-    def _load_questions(self, subject: str, count: int) -> List[dict]:
+    def _load_questions(self, subject: str, count: int, difficulty: str = "medium") -> List[dict]:
         db = SessionLocal()
         try:
             rows = (
                 db.query(Question)
                 .filter(
                     Question.subject == subject,
+                    Question.difficulty == difficulty,
                     Question.is_active == True
                 )
                 .order_by(func.random())
@@ -117,13 +118,15 @@ class MatchmakingManager:
         self,
         subject: str,
         count: int,
-        player: PlayerSession
+        player: PlayerSession,
+        difficulty: str = "medium"
     ):
-        key = self._queue_key(subject)
+        key = self._queue_key(subject, difficulty)
 
         await player.websocket.send_text(json.dumps({
             "type": "queued",
             "subject": subject,
+            "difficulty": difficulty,
             "question_count": count,
         }))
 
@@ -157,7 +160,7 @@ class MatchmakingManager:
         # The smaller count is used for their shared match.
         shared_count = min(count, self._get_queued_count(opponent, subject, count))
 
-        await self._create_room(subject, shared_count, opponent, player)
+        await self._create_room(subject, shared_count, opponent, player, difficulty)
 
     def _get_queued_count(
         self,
@@ -173,7 +176,8 @@ class MatchmakingManager:
         subject: str,
         count: int,
         p1: PlayerSession,
-        p2: PlayerSession
+        p2: PlayerSession,
+        difficulty: str = "medium"
     ):
         db = SessionLocal()
         room = None
@@ -208,7 +212,7 @@ class MatchmakingManager:
                 )
                 return
 
-            questions = self._load_questions(subject, count)
+            questions = self._load_questions(subject, count, difficulty)
 
             if len(questions) < count:
                 await self._send_pair_error(
