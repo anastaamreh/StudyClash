@@ -8,6 +8,7 @@ from typing import Literal, Optional
 import jwt
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import (
+    BackgroundTasks,
     FastAPI, Depends, HTTPException, Query, WebSocket,
     WebSocketDisconnect, Header, Request
 )
@@ -596,6 +597,7 @@ def send_reset_email(to_email: str, code: str):
 @app.post("/auth/forgot-password")
 def forgot_password(
     payload: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     user = db.query(User).filter(User.email == payload.email).first()
@@ -624,7 +626,7 @@ def forgot_password(
     db.add(reset_entry)
     db.commit()
 
-    send_reset_email(user.email, code)
+    background_tasks.add_task(send_reset_email, user.email, code)
 
     return {
         "message": "If this email exists, a 6-digit reset code has been generated."
