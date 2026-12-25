@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
 import jwt
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import (
     FastAPI, Depends, HTTPException, Query, WebSocket,
     WebSocketDisconnect, Header, Request
@@ -25,6 +26,14 @@ from ws_manager import manager, PlayerSession
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="StudyClash API", version="1.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 FIXED_SUBJECTS = [
     "Medicine",
@@ -817,4 +826,5 @@ async def revenuecat_webhook(
         return {"status": "ok", "plan": "free"}
 
     return {"status": "ignored", "event_type": event_type}
+
 
