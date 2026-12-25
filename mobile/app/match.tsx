@@ -159,9 +159,15 @@ export default function MatchScreen() {
           }
         };
 
-        ws.onerror = () => {
+        ws.onerror = (e: any) => {
           if (active && phase === "waiting") {
-            setStatusText("Unable to connect to match server.");
+            const msg = e?.message ? ` (${e.message})` : "";
+            setStatusText(`Unable to connect to match server.${msg}`);
+          }
+        };
+        ws.onclose = (ev: any) => {
+          if (active && phase === "waiting") {
+            setStatusText(`Match connection closed (code ${ev?.code || "unknown"}${ev?.reason ? ": " + ev.reason : ""}).`);
           }
         };
       } catch (err: any) {
