@@ -78,15 +78,15 @@ export default function LoginScreen() {
         <Image
           source={require("../assets/images/icon.png")}
           style={{
-            width: 110,
-            height: 110,
+            width: 170,
+            height: 170,
             borderRadius: 24,
             alignSelf: "center",
             marginBottom: 16,
-            borderWidth: 2,
+            borderWidth: 0,
             borderColor: "#D4AF37",
           }}
-          resizeMode="cover"
+          resizeMode="contain"
         />
         <Text style={styles.brand}>StudyClash</Text>
         <Text style={styles.title}>
@@ -212,4 +212,5 @@ const styles = StyleSheet.create({
   linkBtn: { marginTop: 14, alignItems: "center" },
   linkText: { color: "#38bdf8", fontSize: 14, fontWeight: "500" },
 });
+
 
