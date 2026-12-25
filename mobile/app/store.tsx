@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -155,6 +155,14 @@ export default function StoreScreen() {
   }, [router]);
 
   const executePurchase = async (rcProductId: string, label: string) => {
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.alert) {
+        window.alert(
+          "In-App Purchase Only\n\nSubscriptions and Diamond packages can only be purchased inside the StudyClash mobile app (iOS & Android)."
+        );
+      }
+      return;
+    }
     if (IS_EXPO_GO) {
       Alert.alert(
         "Expo Go Mode",
@@ -206,6 +214,14 @@ export default function StoreScreen() {
   };
 
   const handleRestore = async () => {
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.alert) {
+        window.alert(
+          "In-App Purchase Only\n\nRestoring purchases is only available inside the StudyClash mobile app (iOS & Android)."
+        );
+      }
+      return;
+    }
     if (IS_EXPO_GO) {
       Alert.alert("Expo Go Mode", "Restore purchases works inside the EAS Build / App Store build.");
       return;
@@ -522,3 +538,4 @@ const styles = StyleSheet.create({
   buyText: { color: "#ffffff", fontWeight: "800", fontSize: 15 },
   buyTextHighlight: { color: "#052e2b" },
 });
+
