@@ -131,7 +131,7 @@ export default function MatchScreen() {
             const msg = JSON.parse(event.data);
             if (msg.type === "waiting") {
               setStatusText(msg.message || "Waiting for opponent...");
-            } else if (msg.type === "match_start") {
+            } else if (msg.type === "match_start" || msg.type === "match_found") {
               setOpponentName(msg.opponent_username || "Opponent");
 
               // The backend deducts the Diamond when the room is created.
