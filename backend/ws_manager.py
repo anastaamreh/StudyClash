@@ -392,22 +392,20 @@ class MatchmakingManager:
         p1 = room.p1
         p2 = room.p2
 
-        p1_correct = (
-            p1.answered_current and p1.answer_correct
-        )
-        p2_correct = (
-            p2.answered_current and p2.answer_correct
-        )
+        p1_correct = p1.answered_current and p1.answer_correct
+        p2_correct = p2.answered_current and p2.answer_correct
 
         if p1_correct and not p2_correct:
-            p1.score += 1
+            p1.score += 2
         elif p2_correct and not p1_correct:
-            p2.score += 1
+            p2.score += 2
         elif p1_correct and p2_correct:
             if p1.answer_elapsed < p2.answer_elapsed:
-                p1.score += 1
-            elif p2.answer_elapsed < p1.answer_elapsed:
+                p1.score += 2
                 p2.score += 1
+            elif p2.answer_elapsed < p1.answer_elapsed:
+                p2.score += 2
+                p1.score += 1
             else:
                 p1.score += 1
                 p2.score += 1
@@ -430,7 +428,7 @@ class MatchmakingManager:
 
         elapsed = time.time() - room.question_start_ts
 
-        if elapsed > QUESTION_TIME_LIMIT:
+        if elapsed > QUESTION_TIME_LIMIT + 1.0:
             return
 
         question = room.questions[room.current_index]
@@ -548,16 +546,8 @@ class MatchmakingManager:
             match.status = "completed"
 
             if user1 and user2:
-                if winner_id == user1.id:
-                    user1.human_rating += 25
-                    user2.human_rating = max(
-                        0, user2.human_rating - 15
-                    )
-                elif winner_id == user2.id:
-                    user2.human_rating += 25
-                    user1.human_rating = max(
-                        0, user1.human_rating - 15
-                    )
+                user1.human_rating += room.p1.score
+                user2.human_rating += room.p2.score
 
             # Diamonds were already deducted when the match started.
             # Never deduct them again here.

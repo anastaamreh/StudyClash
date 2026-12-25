@@ -12,6 +12,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   buildMatchWsUrl,
   fetchMe,
+  getCachedUser,
   fetchQuestions,
   QuestionItem,
   startAIMatch,
@@ -129,10 +130,20 @@ export default function MatchScreen() {
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data);
-            if (msg.type === "waiting") {
+            console.log("[WS_MSG]", msg.type, msg.questions?.length ?? 0);
+            if (msg.type === "queued") {
+              setStatusText("In queue • Waiting for opponent...");
+            } else if (msg.type === "waiting") {
               setStatusText(msg.message || "Waiting for opponent...");
             } else if (msg.type === "match_start" || msg.type === "match_found") {
-              setOpponentName(msg.opponent_username || "Opponent");
+              if (msg.opponent_username) {
+                setOpponentName(msg.opponent_username);
+              } else if (Array.isArray(msg.players)) {
+                getCachedUser().then((me) => {
+                  const opp = msg.players.find((pl: any) => !me || pl.id !== me.id);
+                  if (opp?.username) setOpponentName(opp.username);
+                }).catch(() => undefined);
+              }
 
               // The backend deducts the Diamond when the room is created.
               fetchMe().catch(() => undefined);
@@ -141,6 +152,8 @@ export default function MatchScreen() {
                 setPhase("playing");
                 setCurrentIndex(0);
                 setTimeLeft(QUESTION_SECONDS);
+              } else {
+                setStatusText("Match found, but no questions received from server!");
               }
             } else if (msg.type === "opponent_score" || msg.type === "score_update") {
               if (typeof msg.opponent_score === "number") {
@@ -200,7 +213,9 @@ export default function MatchScreen() {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           if (timerRef.current) clearInterval(timerRef.current);
-          handleAnswer(-1);
+          if (selectedIndex === null) {
+            handleAnswer(-1);
+          }
           return 0;
         }
         return prev - 1;
