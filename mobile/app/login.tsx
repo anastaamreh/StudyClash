@@ -78,11 +78,11 @@ export default function LoginScreen() {
         <Image
           source={require("../assets/images/icon.png")}
           style={{
-            width: 140,
-            height: 140,
+            width: 190,
+            height: 190,
             alignSelf: "center",
             marginTop: 20,
-            marginBottom: 12,
+            marginBottom: 4,
           }}
           resizeMode="contain"
         />
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
   linkBtn: { marginTop: 14, alignItems: "center" },
   linkText: { color: "#D4AF37", fontSize: 14, fontWeight: "500" },
 });
+
 
 
 
