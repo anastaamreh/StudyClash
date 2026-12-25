@@ -24,6 +24,44 @@ type MatchPhase = "loading" | "waiting" | "playing" | "finished";
 
 const QUESTION_SECONDS = 15;
 
+
+const playResultSound = (isCorrect: boolean) => {
+  try {
+    if (typeof window !== "undefined" && ((window as any).AudioContext || (window as any).webkitAudioContext)) {
+      const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (isCorrect) {
+        // Quick bright ascending chime for correct (green)
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now);       // C5
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else {
+        // Distinct low descending tone for wrong (red)
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+  } catch {
+    // ignore audio errors
+  }
+};
+
 export default function MatchScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -51,6 +89,7 @@ export default function MatchScreen() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [revealedCorrectIdx, setRevealedCorrectIdx] = useState<number | null>(null);
   const myUserIdRef = useRef<number | null>(null);
+  const selectedIndexRef = useRef<number | null>(null);
   const [myScore, setMyScore] = useState(0);
   const [opponentScore, setOpponentScore] = useState(0);
   const [opponentName, setOpponentName] = useState(
@@ -166,12 +205,14 @@ export default function MatchScreen() {
                         } else if (msg.type === "question") {
               setCurrentIndex(typeof msg.index === "number" ? msg.index : 0);
               setSelectedIndex(null);
+              selectedIndexRef.current = null;
               setRevealedCorrectIdx(null);
               setTimeLeft(QUESTION_SECONDS);
               setPhase("playing");
             } else if (msg.type === "question_result") {
               if (typeof msg.correct_index === "number") {
                 setRevealedCorrectIdx(msg.correct_index);
+                playResultSound(selectedIndexRef.current === msg.correct_index);
               }
               if (msg.scores && myUserIdRef.current !== null) {
                 const myId = String(myUserIdRef.current);
@@ -293,6 +334,7 @@ export default function MatchScreen() {
     if (timerRef.current) clearInterval(timerRef.current);
 
     setSelectedIndex(optionIdx);
+    selectedIndexRef.current = optionIdx;
 
     if (mode === "human") {
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -340,6 +382,7 @@ export default function MatchScreen() {
       if (nextIdx < questions.length) {
         setCurrentIndex(nextIdx);
         setSelectedIndex(null);
+              selectedIndexRef.current = null;
         setTimeLeft(QUESTION_SECONDS);
       } else {
         if (mode === "ai") {
@@ -470,6 +513,7 @@ export default function MatchScreen() {
           const isPicked = selectedIndex === idx;
           const revealNow = mode === "ai" ? selectedIndex !== null : revealedCorrectIdx !== null;
           const targetCorrect = mode === "ai" ? correctIdx : revealedCorrectIdx;
+          const isPendingHoney = mode === "human" && isPicked && !revealNow;
           const isRight = revealNow && idx === targetCorrect;
           const isWrong = revealNow && isPicked && idx !== targetCorrect;
 
@@ -479,6 +523,7 @@ export default function MatchScreen() {
               style={[
                 styles.optionBtn,
                 isRight && styles.optionCorrect,
+                isPendingHoney && styles.optionPendingHoney,
                 isWrong && styles.optionWrong,
               ]}
               onPress={() => handleAnswer(idx)}
