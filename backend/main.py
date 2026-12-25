@@ -828,3 +828,20 @@ async def revenuecat_webhook(
     return {"status": "ignored", "event_type": event_type}
 
 
+
+@app.delete("/auth/me")
+def delete_my_account(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    db.query(PasswordResetToken).filter(PasswordResetToken.user_id == current_user.id).delete(synchronize_session=False)
+    db.query(DiamondTransaction).filter(DiamondTransaction.user_id == current_user.id).delete(synchronize_session=False)
+    db.query(Match).filter(
+        (Match.player1_id == current_user.id) | (Match.player2_id == current_user.id)
+    ).delete(synchronize_session=False)
+    db.query(Match).filter(Match.winner_id == current_user.id).update(
+        {Match.winner_id: None}, synchronize_session=False
+    )
+    db.delete(current_user)
+    db.commit()
+    return {"status": "deleted", "message": "Account and personal data permanently deleted."}

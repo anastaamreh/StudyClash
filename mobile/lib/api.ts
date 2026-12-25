@@ -163,3 +163,11 @@ export async function buildMatchWsUrl(subject: string, count: 5 | 10 | 20): Prom
 }
 
 
+
+export async function deleteAccount(): Promise<{ status: string; message: string }> {
+  const res = await request<{ status: string; message: string }>("/auth/me", {
+    method: "DELETE",
+  });
+  await clearSession();
+  return res;
+}

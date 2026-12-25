@@ -9,14 +9,16 @@ import {
   Switch,
   Alert,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { clearSession, fetchMe, UserProfile } from "../lib/api";
+import { clearSession, deleteAccount, fetchMe, UserProfile } from "../lib/api";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [username, setUsername] = useState("");
   const [showOnline, setShowOnline] = useState(true);
   const [allowChallenges, setAllowChallenges] = useState(true);
@@ -75,6 +77,45 @@ export default function SettingsScreen() {
   const handleLogout = async () => {
     await clearSession();
     router.replace("/login" as any);
+  };
+
+  const executeDeleteAccount = async () => {
+    try {
+      setDeleting(true);
+      await deleteAccount();
+      router.replace("/login" as any);
+    } catch (err: any) {
+      const msg = err?.message || "Could not delete account. Please try again.";
+      if (Platform.OS === "web") {
+        window.alert(msg);
+      } else {
+        Alert.alert("Error", msg);
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteAccount = () => {
+    const title = "Delete Account Permanently";
+    const message =
+      "Warning: This will permanently delete your account, profile, diamonds, and match history. All personal data will be erased and this action cannot be undone. Are you sure you want to continue?";
+
+    if (Platform.OS === "web") {
+      if (window.confirm(`${title}\n\n${message}`)) {
+        executeDeleteAccount();
+      }
+      return;
+    }
+
+    Alert.alert(title, message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete Permanently",
+        style: "destructive",
+        onPress: executeDeleteAccount,
+      },
+    ]);
   };
 
   if (loading) {
@@ -178,6 +219,24 @@ export default function SettingsScreen() {
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Text style={styles.logoutText}>Log out</Text>
         </TouchableOpacity>
+
+        <View style={styles.dangerCard}>
+          <Text style={styles.dangerTitle}>Danger Zone</Text>
+          <Text style={styles.dangerSub}>
+            Permanently delete your account and all associated personal data. This cannot be undone.
+          </Text>
+          <TouchableOpacity
+            style={[styles.deleteBtn, deleting && styles.deleteBtnDisabled]}
+            onPress={handleDeleteAccount}
+            disabled={deleting}
+          >
+            {deleting ? (
+              <ActivityIndicator size="small" color="#fecaca" />
+            ) : (
+              <Text style={styles.deleteBtnText}>Delete Account</Text>
+            )}
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
   );
@@ -252,11 +311,29 @@ const styles = StyleSheet.create({
   switchLabel: { color: "#f8fafc", fontSize: 15, fontWeight: "700" },
   switchSub: { color: "#94a3b8", fontSize: 12, marginTop: 2 },
   logoutBtn: {
-    backgroundColor: "#7f1d1d",
+    backgroundColor: "#334155",
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
     marginTop: 6,
   },
-  logoutText: { color: "#fecaca", fontSize: 15, fontWeight: "800" },
+  logoutText: { color: "#f8fafc", fontSize: 15, fontWeight: "800" },
+  dangerCard: {
+    backgroundColor: "#1f0d14",
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#7f1d1d",
+    marginTop: 18,
+  },
+  dangerTitle: { color: "#fca5a5", fontSize: 16, fontWeight: "800", marginBottom: 6 },
+  dangerSub: { color: "#fecaca", fontSize: 13, lineHeight: 19, marginBottom: 14 },
+  deleteBtn: {
+    backgroundColor: "#b91c1c",
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  deleteBtnDisabled: { opacity: 0.6 },
+  deleteBtnText: { color: "#ffffff", fontSize: 15, fontWeight: "800" },
 });
