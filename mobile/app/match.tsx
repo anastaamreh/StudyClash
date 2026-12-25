@@ -146,7 +146,7 @@ export default function MatchScreen() {
               if (typeof msg.opponent_score === "number") {
                 setOpponentScore(msg.opponent_score);
               }
-            } else if (msg.type === "match_end") {
+            } else if (msg.type === "match_end" || msg.type === "match_over") {
               if (typeof msg.opponent_score === "number") {
                 setOpponentScore(msg.opponent_score);
               }

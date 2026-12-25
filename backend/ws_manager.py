@@ -299,6 +299,7 @@ class MatchmakingManager:
                     {"id": p1.user_id, "username": p1.username},
                     {"id": p2.user_id, "username": p2.username},
                 ],
+                "questions": room.questions,
                 "diamonds_charged": 1,
             })
 
