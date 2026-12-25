@@ -49,6 +49,8 @@ export default function MatchScreen() {
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [revealedCorrectIdx, setRevealedCorrectIdx] = useState<number | null>(null);
+  const myUserIdRef = useRef<number | null>(null);
   const [myScore, setMyScore] = useState(0);
   const [opponentScore, setOpponentScore] = useState(0);
   const [opponentName, setOpponentName] = useState(
@@ -118,6 +120,8 @@ export default function MatchScreen() {
 
     async function initHumanMatch() {
       try {
+        const cachedMe = await getCachedUser().catch(() => null);
+        if (cachedMe?.id) myUserIdRef.current = cachedMe.id;
         const url = await buildMatchWsUrl(subject, count, difficulty);
         if (!active) return;
         const ws = new WebSocket(url);
@@ -159,10 +163,38 @@ export default function MatchScreen() {
               if (typeof msg.opponent_score === "number") {
                 setOpponentScore(msg.opponent_score);
               }
-            } else if (msg.type === "match_end" || msg.type === "match_over") {
-              if (typeof msg.opponent_score === "number") {
-                setOpponentScore(msg.opponent_score);
+                        } else if (msg.type === "question") {
+              setCurrentIndex(typeof msg.index === "number" ? msg.index : 0);
+              setSelectedIndex(null);
+              setRevealedCorrectIdx(null);
+              setTimeLeft(QUESTION_SECONDS);
+              setPhase("playing");
+            } else if (msg.type === "question_result") {
+              if (typeof msg.correct_index === "number") {
+                setRevealedCorrectIdx(msg.correct_index);
               }
+              if (msg.scores && myUserIdRef.current !== null) {
+                const myId = String(myUserIdRef.current);
+                if (typeof msg.scores[myId] === "number") {
+                  setMyScore(msg.scores[myId]);
+                }
+                const oppEntry = Object.entries(msg.scores).find(([k]) => k !== myId);
+                if (oppEntry && typeof oppEntry[1] === "number") {
+                  setOpponentScore(oppEntry[1] as number);
+                }
+              }
+            } else if (msg.type === "match_end" || msg.type === "match_over") {
+              if (msg.scores && myUserIdRef.current !== null) {
+                const myId = String(myUserIdRef.current);
+                if (typeof msg.scores[myId] === "number") {
+                  setMyScore(msg.scores[myId]);
+                }
+                const oppEntry = Object.entries(msg.scores).find(([k]) => k !== myId);
+                if (oppEntry && typeof oppEntry[1] === "number") {
+                  setOpponentScore(oppEntry[1] as number);
+                }
+              }
+              fetchMe().catch(() => undefined);
               setPhase("finished");
             } else if (msg.type === "error") {
               Alert.alert("Match Error", msg.message || "Connection error.");
@@ -261,6 +293,19 @@ export default function MatchScreen() {
     if (timerRef.current) clearInterval(timerRef.current);
 
     setSelectedIndex(optionIdx);
+
+    if (mode === "human") {
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(
+          JSON.stringify({
+            type: "answer",
+            chosen_index: optionIdx,
+          })
+        );
+      }
+      return;
+    }
+
     const currentQ = questions[currentIndex] as any;
     const correctIdx =
       typeof currentQ?.correct_index === "number"
@@ -423,8 +468,10 @@ export default function MatchScreen() {
       <View style={styles.optionsWrap}>
         {options.map((opt, idx) => {
           const isPicked = selectedIndex === idx;
-          const isRight = selectedIndex !== null && idx === correctIdx;
-          const isWrong = isPicked && idx !== correctIdx;
+          const revealNow = mode === "ai" ? selectedIndex !== null : revealedCorrectIdx !== null;
+          const targetCorrect = mode === "ai" ? correctIdx : revealedCorrectIdx;
+          const isRight = revealNow && idx === targetCorrect;
+          const isWrong = revealNow && isPicked && idx !== targetCorrect;
 
           return (
             <TouchableOpacity
