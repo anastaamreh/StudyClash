@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
 import {
@@ -74,6 +75,19 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <Image
+          source={require("../assets/images/icon.png")}
+          style={{
+            width: 110,
+            height: 110,
+            borderRadius: 24,
+            alignSelf: "center",
+            marginBottom: 16,
+            borderWidth: 2,
+            borderColor: "#D4AF37",
+          }}
+          resizeMode="cover"
+        />
         <Text style={styles.brand}>StudyClash</Text>
         <Text style={styles.title}>
           {mode === "login" && "Sign In"}
@@ -198,3 +212,4 @@ const styles = StyleSheet.create({
   linkBtn: { marginTop: 14, alignItems: "center" },
   linkText: { color: "#38bdf8", fontSize: 14, fontWeight: "500" },
 });
+
